@@ -1,0 +1,16 @@
+name: Contract and project checks
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: false
+      - run: uv python install 3.13
+      - name: Install project
+        run: |
+          if test -f uv.lock; then uv sync --locked; else uv sync; fi
+      - run: uv run --no-sync python -m contracts.verify
+      - run: uv run --no-sync python -m unittest discover -s tests
